@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+reports/
+demo/
+demo-activity/
+comparison/
+private/
+exports/
+*.evtx
+*.vdi
+*.vbox
+*.iso

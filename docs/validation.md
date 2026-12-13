@@ -1,0 +1,9 @@
+# Lab validation
+
+| Project | Verified | Scope |
+| --- | --- | --- |
+| Packet Tracer | The branch topology opened in Packet Tracer 9.0.1 with one router, one switch, a PC, and a server. | Open the included lab and run the guide's simulation and ping checks to exercise the configured path. |
+| Active Directory | AD Administrative Center loaded after ADWS started. The Windows 10 client received a DHCP lease, resolved the lab domain, returned three successful pings to its domain name, and found the domain controller with `nltest`. | Windows client-to-server discovery and connectivity. |
+| Microsoft Sentinel | Azure Arc connected the server, the Windows Security Events solution installed, and Azure Monitor Agent downloaded the DCR. The rule selects successful and failed sign-ins, account creation, and lockout events. | The cloud configuration and guest data collection rule are verified. Receipt of a live row in `SecurityEvent` is pending. The CSV exporter was checked with a synthetic API response. |
+| Azure network security | Azure deployed the VNet and both NSGs. Six allow and deny cases matched the deployed NSG rule priorities. The temporary Basic firewall reached **Succeeded** with the approved HTTPS policy and a workload default route whose next hop matched the firewall's private IP. Azure later confirmed the dedicated firewall group was deleted. | Verified deployed associations, rules, policy and routing through Azure Resource Manager. The templates provision no test VMs. |
+| Python Logwatch | Thirteen unit tests passed. The original synthetic scenario produced three alerts. The account sample preserved local sign-ins without IPs and covered Remote Desktop. In a private Windows Server Security XML export, Logwatch matched two interactive and 20 network sign-ins for the watched account. | Tested parser, account watchlist, detection thresholds, HTML and CSV output. The live export remains private. |

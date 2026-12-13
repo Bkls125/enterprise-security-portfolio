@@ -1,0 +1,16 @@
+SecurityEvent
+| where TimeGenerated > ago(24h)
+| where EventID in (4624, 4625, 4634, 4647, 4648, 4672, 4720, 4740)
+// Uncomment for a shared workspace. Use the Computer value from the health query.
+// | where Computer =~ "your-dc.example.test"
+| project
+    TimeGenerated = strcat(format_datetime(TimeGenerated, "yyyy-MM-dd"), "T", format_datetime(TimeGenerated, "HH:mm:ss.fffffff"), "Z"),
+    EventID,
+    TargetUserName = iff(TargetUserName in ("", "-"), TargetAccount, TargetUserName),
+    IpAddress,
+    TargetDomainName,
+    LogonType,
+    Computer,
+    SubjectUserName,
+    SubjectDomainName
+| order by TimeGenerated asc

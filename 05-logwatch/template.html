@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Logwatch | Sign-in review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f7;color:#162e39;font:15px/1.55 "Segoe UI",sans-serif}
+main,header{max-width:1120px;margin:auto;padding:0 26px}
+nav{background:#102b36;color:white;border-bottom:4px solid #46d1ae}
+header,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{height:72px;letter-spacing:2px;font-weight:700}
+header span{color:#8fe4cc;font:13px monospace;letter-spacing:1px}
+h1{font-size:34px;letter-spacing:-1px;margin:34px 0 0}
+p,footer{color:#526771;overflow-wrap:anywhere;margin:5px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:26px 0 36px}
+article,aside{border:1px solid #dae3e6;border-radius:12px;background:white}
+article{padding:18px 22px;color:#536975}
+article b{display:block;color:#102b36;font-size:32px}
+article:last-child b{color:#b33827}
+h2{font-size:21px;margin:0 auto 0 0}
+input,select{font:inherit;border:1px solid #c7d5da;border-radius:7px;padding:8px;background:white;color:inherit;max-width:100%}
+aside{margin:15px 0;overflow:hidden}
+summary,.labels{display:grid;grid-template-columns:100px 1.4fr 1fr 1.6fr 85px 14px;gap:12px;align-items:center;padding:18px;overflow-wrap:anywhere}
+.labels{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#526771;background:#e7eef0;padding-block:12px}
+summary{cursor:pointer;border-top:1px solid #e4ecef}
+summary:hover,details[open]{background:#f4fbfa}
+summary:after{content:"+";font-size:19px}
+details[open] summary:after{content:"−"}
+.High,.Medium{font-size:13px;font-weight:600;border-radius:6px;width:max-content;padding:3px 10px;background:#ffefd2;color:#854804}
+.High{background:#ffe6df;color:#aa311e}
+section,#empty{padding:16px 20px;overflow-wrap:anywhere}
+section{padding-top:0;color:#375762}
+footer{font-size:14px;padding-bottom:40px}
+.watch{padding:14px 0 26px}
+.table-wrap{margin:10px 0;overflow-x:auto;border:1px solid #dae3e6;border-radius:10px;background:#fff}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 12px;vertical-align:top}
+th{background:#e7eef0;color:#294956}
+td{border-top:1px solid #e4ecef}
+@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}.labels{display:none}summary{grid-template-columns:1fr 1fr}article{padding:12px}main{padding:0 14px}h2{width:100%}}
+</style>
+<nav><header>▥ LOGWATCH <span>$label</span></header></nav>
+<main><h1>Sign-in review</h1><p>$source &nbsp; / &nbsp; $start to $end</p>
+<div class="stats"><article>Events reviewed<b>$events</b></article><article>Failed sign-ins<b>$failed</b></article><article>Alerts<b>$total</b></article><article>High priority<b>$high</b></article></div>
+<div class="tools"><h2>Alert queue</h2>
+<input type="search" placeholder="Search account, IP or rule" aria-label="Search alerts">
+<select aria-label="Priority"><option value="">All priorities</option><option>High</option><option>Medium</option></select></div>
+<aside><div class="labels"><span>Priority</span><span>Rule</span><span>Source IP</span><span>Accounts</span><span>End UTC</span></div>
+$rows<div id="empty" hidden>No matching alerts</div></aside>
+$watchdog
+<footer>Expand an alert to review evidence. Record numbers start at 1 and exclude the CSV header.<br>
+Window of $minutes minutes · $failures failed attempts per account and IP · $accounts distinct accounts per IP<br>
+$ip_events sign-in records had usable IPs for correlation. $quality.<br>
+Alerts may share records. Verify the context before taking action.</footer></main>
+<script>
+const search=document.querySelector('input'), level=document.querySelector('select');
+function update(){
+ let shown=0;
+ for(const row of document.querySelectorAll('details')){
+ row.hidden=(level.value && row.dataset.level!==level.value) ||
+ !row.querySelector('summary').textContent.toLowerCase().includes(search.value.trim().toLowerCase());
+ if(!row.hidden)shown++;
+ }
+ document.getElementById('empty').hidden=shown>0;
+}
+search.oninput=level.onchange=update;update();
+</script></html>

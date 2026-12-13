@@ -1,0 +1,159 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2024-05-01",
+      "name": "nsg-portfolio-infra",
+      "location": "[parameters('location')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "Allow-User-DNS-UDP",
+            "properties": {
+              "priority": 110,
+              "direction": "Inbound",
+              "protocol": "Udp",
+              "sourceAddressPrefix": "10.40.10.0/24",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "10.40.20.0/24",
+              "destinationPortRange": "53",
+              "access": "Allow"
+            }
+          },
+          {
+            "name": "Allow-User-DNS-TCP",
+            "properties": {
+              "priority": 120,
+              "direction": "Inbound",
+              "protocol": "Tcp",
+              "sourceAddressPrefix": "10.40.10.0/24",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "10.40.20.0/24",
+              "destinationPortRange": "53",
+              "access": "Allow"
+            }
+          },
+          {
+            "name": "Deny-Other-VNet-Inbound",
+            "properties": {
+              "priority": 400,
+              "direction": "Inbound",
+              "protocol": "*",
+              "sourceAddressPrefix": "VirtualNetwork",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "10.40.20.0/24",
+              "destinationPortRange": "*",
+              "access": "Deny"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2024-05-01",
+      "name": "nsg-portfolio-dmz",
+      "location": "[parameters('location')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "Allow-User-HTTPS",
+            "properties": {
+              "priority": 110,
+              "direction": "Inbound",
+              "protocol": "Tcp",
+              "sourceAddressPrefix": "10.40.10.0/24",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "10.40.30.0/24",
+              "destinationPortRange": "443",
+              "access": "Allow"
+            }
+          },
+          {
+            "name": "Deny-Other-VNet-Inbound",
+            "properties": {
+              "priority": 400,
+              "direction": "Inbound",
+              "protocol": "*",
+              "sourceAddressPrefix": "VirtualNetwork",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "10.40.30.0/24",
+              "destinationPortRange": "*",
+              "access": "Deny"
+            }
+          },
+          {
+            "name": "Deny-DMZ-Initiated-VNet-Traffic",
+            "properties": {
+              "priority": 400,
+              "direction": "Outbound",
+              "protocol": "*",
+              "sourceAddressPrefix": "10.40.30.0/24",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "10.40.0.0/16",
+              "destinationPortRange": "*",
+              "access": "Deny"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2024-05-01",
+      "name": "vnet-security-portfolio",
+      "location": "[parameters('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkSecurityGroups', 'nsg-portfolio-infra')]",
+        "[resourceId('Microsoft.Network/networkSecurityGroups', 'nsg-portfolio-dmz')]"
+      ],
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.40.0.0/16"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "snet-users",
+            "properties": {
+              "addressPrefix": "10.40.10.0/24"
+            }
+          },
+          {
+            "name": "snet-infra",
+            "properties": {
+              "addressPrefix": "10.40.20.0/24",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', 'nsg-portfolio-infra')]"
+              }
+            }
+          },
+          {
+            "name": "snet-dmz",
+            "properties": {
+              "addressPrefix": "10.40.30.0/24",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', 'nsg-portfolio-dmz')]"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "vnet": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Network/virtualNetworks', 'vnet-security-portfolio')]"
+    }
+  }
+}
